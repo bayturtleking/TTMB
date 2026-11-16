@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>TTMB</title>
+    <link rel="icon" href="/favicon.ico">
+    <meta property="og:title" content="Turtle's TABS Mod Browser" />
+    <meta property="og:description"
+        content="Instantly see all TABS mods, apply filters, and hide low quality unit mods " />
+    <meta property="og:url" content="https://tabs.turtlewave.dev" />
+    <meta name="theme-color" content="#0FECFC">
+    <link href="/index.css" rel="stylesheet">
+    <link href="/exclusi.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="icon2">
+        <img src="/assets/Icon128.png">
+        <h1 class="icon">T T M B</h1>
+        <h1 id="sourceheadtex" class="showinaprov textgradd" style="margin-left: 10px; --colorfortegrad: linear-gradient(to right, #9437ff, #22deff);">Exclusives</h1>
+    </div>
+    <main class="content">
+        <div class="moadpgstuff">
+            <div class="modpageleft">
+                <div class="mainmodinfo">
+                    <img src="" id="modicon">
+                    <div class="modinfotext">
+                        <h1 id="nameformod">Mod Name</h1>
+                        <h2 id="shortdescr"></h2>
+                        <h3 id="whomadmod" style="display:none;"></h3>
+                        <h3 id="aigenwarnin" style="display:none; color:orange;"></h3>
+                    </div>
+                </div>
+                <div id="rowrowurtabs" class="rowrowurtabs" style="display:none;">
+                    <a id="tabforreadme" class="thetab active">Description</a>
+                    <a id="tabforchangelog" class="thetab">Changelog</a>
+                </div>
+                <div id="moddescri" class="moddescri">no description found or it had an error</div>
+                <div id="modchangelogg" class="moddescri" style="display:none;"></div>
+            </div>
+            <div class="damodpgrif">
+                <button id="downloadmanagerbutto" style="display:none;">Download to Mod Manager</button>
+                <button id="downloadbutto">Download</button>
+                <div id="thismodhassumstatarsa" class="thismodhassumstatarsa" style="display:none;">
+                    <p class="modshowdainfo" style="display:none;"><span>Latest version</span><span id="statversion"></span></p>
+                    <p class="modshowdainfo" style="display:none;"><span>Last updated</span><span id="statupdated"></span></p>
+                    <p class="modshowdainfo" style="display:none;"><span>First uploaded</span><span id="statcreated"></span></p>
+                    <p class="modshowdainfo" style="display:none;"><span>Downloads</span><span id="statdownloads"></span></p>
+                    <p class="modshowdainfo" style="display:none;"><span>Likes</span><span id="statlikes"></span></p>
+                </div>
+                <div class="nextto">
+                    <a href="/guides/zip.html">How to use downloaded ZIP</a>
+                    <a href="" id="linktoreadmea" style="display:none;">Full Description</a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+    <script defer src="/global.js"></script>
+    <script defer>
+        function makemdreadm(holdthing, thetextt) {
+            if (!holdthing) return;
+            thetextt = thetextt || 'description could not be loaded';
+            if (window.marked && window.DOMPurify) {
+                const rawhtml = marked.parse(thetextt);
+                holdthing.innerHTML = DOMPurify.sanitize(rawhtml);
+            } else {
+                holdthing.textContent = thetextt;
+            }
+        }
+        const howmanyreadmescached = 10;
+        const howlongtocachereadme = 3600000;
+        function getreadmecache() {
+            try {
+                return JSON.parse(localStorage.getItem('readmecachee')) || {};
+            } catch (e) {
+                console.warn('no cached readmes, has to get fresh', e);
+                return {};
+            }
+        }
+        function savereadmecache(thekey, thedata) {
+            const thecache = getreadmecache();
+            thecache[thekey] = { timestamp: Date.now(), data: thedata };
+            const cleaned = {};
+            Object.keys(thecache)
+                .filter(k => Date.now() - thecache[k].timestamp < howlongtocachereadme)
+                .sort((a, b) => thecache[b].timestamp - thecache[a].timestamp)
+                .slice(0, howmanyreadmescached)
+                .forEach(k => cleaned[k] = thecache[k]);
+            try {
+                localStorage.setItem('readmecachee', JSON.stringify(cleaned));
+            } catch (e) {
+                console.warn('failed to add readme to cachee :(', e);
+            }
+        }
+        function realnumber(thevalue) {
+            const thenumber = Number(thevalue);
+            if (thevalue === null || thevalue === undefined || thevalue === '' || isNaN(thenumber) || thenumber < 0) return null;
+            return thenumber;
+        }
+        function getcachedmod(owner, modname) {
+            try {
+                const cachedmods = JSON.parse(localStorage.getItem('modcachee'));
+                return cachedmods.mods.find(m => m.whomade === owner && m.nameofmod === modname) || null;
+            } catch (e) {
+                console.warn('no cached mods for stats :(', e);
+                return null;
+            }
+        }
+        function setmodstat(statid, thevalue) {
+            const thestat = document.getElementById(statid);
+            if (!thestat || thevalue === undefined || thevalue === null || thevalue === '') return;
+            thestat.textContent = thevalue;
+            thestat.parentElement.style.display = 'flex';
+            document.getElementById('thismodhassumstatarsa').style.display = 'block';
+        }
+        function showdatab(whichtab) {
+            const isclog = whichtab === 'changelog';
+            document.getElementById('moddescri').style.display = isclog ? 'none' : '';
+            document.getElementById('modchangelogg').style.display = isclog ? '' : 'none';
+            document.getElementById('tabforreadme').classList.toggle('active', !isclog);
+            document.getElementById('tabforchangelog').classList.toggle('active', isclog);
+        }
+        document.getElementById('tabforreadme').addEventListener('click', () => showdatab('readme'));
+        document.getElementById('tabforchangelog').addEventListener('click', () => showdatab('changelog'));
+        async function getaigenlist() {
+            const aiurlss = [
+                'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/known-to-be-ai-gen.json',
+                'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/known-to-be-ai-gen.json'
+            ];
+            for (const eachaiurll of aiurlss) {
+                try {
+                    const respon = await fetch(eachaiurll);
+                    if (!respon.ok) throw new Error('aigen list fail ' + respon.statusText);
+                    const dalist = await respon.json();
+                    if (!dalist || !Array.isArray(dalist.modsknown) || !Array.isArray(dalist.creatorknown)) throw new Error('oops. format wrong');
+                    return {
+                        mods: new Set(dalist.modsknown.map(name => String(name).toLowerCase())),
+                        creators: new Set(dalist.creatorknown.map(name => String(name).toLowerCase()))
+                    };
+                } catch (e) {
+                    console.warn('failed get aigen list ', eachaiurll, e);
+                }
+            }
+            return { mods: new Set(), creators: new Set() };
+        }
+        async function showaigenwarnin(whomade, nameofmod) {
+            const thewarnin = document.getElementById('aigenwarnin');
+            if (!thewarnin) return;
+            const aigenlist = await getaigenlist();
+            const modisai = aigenlist.mods.has((nameofmod || '').toLowerCase());
+            const makerisai = aigenlist.creators.has((whomade || '').toLowerCase());
+            if (!modisai && !makerisai) return;
+            thewarnin.textContent = modisai ? '!! This mod is likely heavily assisted by generative AI' : '!! This mod is likely heavily assisted by generative AI. The creator is known for this.';
+            thewarnin.style.display = 'block';
+        }
+        async function loadthundermod(owner, modname) {
+            showaigenwarnin(owner, modname);
+            const nicename = modname.replaceAll('_', ' ');
+            document.title = nicename + ' ||| TTMB';
+            const sourceheadtex = document.getElementById('sourceheadtex');
+            if (sourceheadtex) sourceheadtex.textContent = 'Thunderstore';
+            const wherenamego = document.getElementById('nameformod');
+            if (wherenamego) wherenamego.textContent = nicename;
+            const authortex = document.getElementById('whomadmod');
+            if (authortex) {
+                authortex.textContent = 'By: ' + owner;
+                authortex.style.display = 'block';
+            }
+            const descccripthing = document.getElementById('moddescri');
+            if (descccripthing) descccripthing.textContent = 'Loading readme...';
+            const thekey = owner + '-' + modname;
+            const cachedmod = getreadmecache()[thekey];
+            let themod = null;
+            if (cachedmod && Date.now() - cachedmod.timestamp < howlongtocachereadme) {
+                themod = cachedmod.data;
+            } else {
+                try {
+                    const daresp = await fetch('/.netlify/functions/getreadme?a=' + encodeURIComponent(owner) + '&n=' + encodeURIComponent(modname));
+                    if (!daresp.ok) throw new Error('get readme fail :( ' + daresp.statusText);
+                    themod = await daresp.json();
+                    savereadmecache(thekey, themod);
+                } catch (e) {
+                    console.warn('no load thunderstore mod :(', e);
+                }
+            }
+            const readmea = document.getElementById('linktoreadmea');
+            if (readmea) {
+                readmea.href = `https://thunderstore.io/c/totally-accurate-battle-simulator/p/${owner}/${modname}/`;
+                readmea.textContent = 'View on Thunderstore';
+                readmea.style.display = 'block';
+            }
+            const downloadbutto = document.getElementById('downloadbutto');
+            if (!themod || !themod.downloadlink) {
+                if (downloadbutto) {
+                    downloadbutto.disabled = true;
+                    downloadbutto.textContent = "No downloads";
+                }
+                makemdreadm(descccripthing, themod && themod.markdown);
+                return;
+            }
+            if (wherenamego) wherenamego.textContent = nicename + (themod.version ? ` (v${themod.version})` : '');
+            const whereicongo = document.getElementById('modicon');
+            if (whereicongo) {
+                whereicongo.src = themod.icon;
+                whereicongo.alt = nicename;
+            }
+            const shortdescsummar = document.getElementById('shortdescr');
+            if (shortdescsummar) shortdescsummar.textContent = themod.description;
+            setmodstat('statversion', themod.version);
+            setmodstat('statupdated', themod.dateupdated ? new Date(themod.dateupdated).toLocaleDateString() : '');
+            setmodstat('statcreated', themod.datecreated ? new Date(themod.datecreated).toLocaleDateString() : '');
+            const cachedmodstats = getcachedmod(owner, modname);
+            const thedownloads = realnumber(themod.downloads) ?? (cachedmodstats ? realnumber(cachedmodstats.downloads) : null);
+            const thelikes = realnumber(themod.likes) ?? (cachedmodstats ? realnumber(cachedmodstats.likes) : null);
+            setmodstat('statdownloads', thedownloads !== null ? thedownloads.toLocaleString() : '');
+            setmodstat('statlikes', thelikes !== null ? thelikes.toLocaleString() : '');
+            if (downloadbutto) {
+                downloadbutto.addEventListener('click', () => {
+                    window.location.href = themod.downloadlink;
+                });
+            }
+            const downloadmanagerbutto = document.getElementById('downloadmanagerbutto');
+            if (downloadmanagerbutto && themod.version) {
+                downloadmanagerbutto.style.display = '';
+                downloadmanagerbutto.addEventListener('click', () => {
+                    window.location.href = `ror2mm://v1/install/thunderstore.io/${owner}/${modname}/${themod.version}/`;
+                });
+            }
+            makemdreadm(descccripthing, themod.markdown || themod.description);
+            if (themod.changelog) {
+                makemdreadm(document.getElementById('modchangelogg'), themod.changelog);
+                document.getElementById('rowrowurtabs').style.display = 'flex';
+            }
+        }
+        async function getexclusivesarr() {
+            try {
+                const respon = await fetch('https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/exclusives.json');
+                if (!respon.ok) throw new Error('github exclusives faill ' + respon.statusText);
+                const thelist = await respon.json();
+                return Array.isArray(thelist) ? thelist : [];
+            } catch (e) {
+                console.warn('failed github exclusives tryin jsdelivr', e);
+            }
+            try {
+                const backuprespon = await fetch('https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/exclusives.json');
+                if (!backuprespon.ok) throw new Error('fail jsdel exclusives ' + backuprespon.statusText);
+                const backuplist = await backuprespon.json();
+                return Array.isArray(backuplist) ? backuplist : [];
+            } catch (e) {
+                console.warn('fail jsdel exclusives', e);
+                return [];
+            }
+        }
+        function showexclusivemod(daparams) {
+            const name = daparams.get('t') || 'Unknown mod';
+            const author = daparams.get('a') || '';
+            showaigenwarnin(author, name);
+            const desccc = daparams.get('de');
+            const version = daparams.get('v') || '';
+            const icon = daparams.get('i') || '';
+            const linkfordownl = daparams.get('d') || '';
+            const linktoreadme = daparams.get('r') || '';
+            document.title = name + ' ||| TTMB';
+            const wherenamego = document.getElementById('nameformod');
+            const shortdescsummar = document.getElementById("shortdescr");
+            if (shortdescsummar && desccc) {
+                shortdescsummar.textContent = desccc;
+            }
+            if (wherenamego) wherenamego.textContent = name + (version ? ` (v${version})` : '');
+            setmodstat('statversion', version);
+            const whereicongo = document.getElementById('modicon');
+            if (whereicongo) {
+                whereicongo.src = icon;
+                whereicongo.alt = name;
+            }
+            
+            const descccripthing = document.getElementById('moddescri');
+            const authortex = document.getElementById('whomadmod');
+            if (authortex && author) {
+                authortex.textContent = 'By: ' + author;
+                authortex.style.display = 'block';
+            }
+            const downloadbutto = document.getElementById('downloadbutto');
+            if (downloadbutto) {
+                if (linkfordownl) {
+                    downloadbutto.addEventListener('click', () => {
+                        window.location.href = linkfordownl;
+                    });
+                } else {
+                    downloadbutto.disabled = true;
+                    downloadbutto.textContent = 'Download unavailable';
+                }
+            }
+            const readmea = document.getElementById('linktoreadmea');
+            if (linktoreadme) {
+                if (descccripthing) descccripthing.textContent = 'Loading readme...';
+                if (readmea) {
+                    readmea.href = linktoreadme;
+                    readmea.style.display = 'block';
+                }
+                fetch(linktoreadme)
+                    .then(daresp => {
+                        if (!daresp.ok) throw new Error('get readme fail :( ' + daresp.statusText);
+                        return daresp.text();
+                    })
+                    .then(readmetext => {
+                        makemdreadm(descccripthing, readmetext);
+                    })
+                    .catch(e => {
+                        console.warn('no load readme :(', e);
+                        makemdreadm(descccripthing, desccc);
+                    });
+            } else {
+                makemdreadm(descccripthing, desccc);
+            }
+        }
+        (async function () {
+            const theparamss = new URLSearchParams(window.location.search);
+            if (theparamss.get('s') === 'ts') {
+                loadthundermod(theparamss.get('a') || '', theparamss.get('n') || '');
+                return;
+            }
+            const theexid = theparamss.get('ex');
+            if (theexid) {
+                const exclusivelist = await getexclusivesarr();
+                const theexclusive = exclusivelist.find(x => String(x.exid) === theexid);
+                if (!theexclusive) {
+                    console.warn('no exclusive with that exid :(', theexid);
+                    document.getElementById('nameformod').textContent = 'Mod not found';
+                    document.getElementById('downloadbutto').disabled = true;
+                    return;
+                }
+                showexclusivemod(new URLSearchParams({
+                    t: theexclusive.t || '',
+                    a: theexclusive.a || '',
+                    de: theexclusive.de || '',
+                    v: theexclusive.v || '',
+                    i: theexclusive.i || '',
+                    d: theexclusive.d || '',
+                    r: theexclusive.r || ''
+                }));
+                return;
+            }
+            showexclusivemod(theparamss);
+        })();
+    </script>
+</body>
+
+</html>

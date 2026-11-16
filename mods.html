@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>TABS mod browser</title>
+    <title>TTMB</title>
     <link rel="icon" href="/favicon.ico">
     <meta property="og:title" content="Turtle's TABS Mod Browser" />
     <meta property="og:description"
@@ -18,6 +18,9 @@
         <p class="filtersepar" id="filterhidesec">Hide</p>
         <button id="filtrforaimod" class="dasidebarfilter" data-param="ai" type="button">
             Hide likely AI-generated mods
+        </button>
+        <button id="filtrforthreparti" class="dasidebarfilter" data-param="tp" type="button">
+            Hide third-party mods
         </button>
         <p id="filterincludesec" class="filtersepar">Include</p>
         <button class="dasidebarfilter" data-param="all" type="button">
@@ -79,6 +82,7 @@
         <p>Note: since we are using the Thunderstore API, mods may not appear if we or you are being rate-limited</p>
         <div id="themods" class="modgridd">
             <div id="modtemplatee" class="mod">
+                <p class="modsourcetag"></p>
                 <h1>Loading...</h1>
                 <h2 class="modauth">By: TTMB</h2>
                 <img src="">

@@ -36,6 +36,9 @@ function settingshow() {
     if (ttmbbuttonbigchec) ttmbbuttonbigchec.checked = ttmbbuttonbig;
     const moddesccheckb = document.getElementById("showmoddescrip");
     if (moddesccheckb) moddesccheckb.checked = showmoddescrip;
+    const tsmodsonttmb = localStorage.getItem("tsmodsonttmb") !== "n";
+    const tsmodsonttmbchec = document.getElementById("tsmodsonttmb");
+    if (tsmodsonttmbchec) tsmodsonttmbchec.checked = tsmodsonttmb;
     const showmodauth = localStorage.getItem("showmodauth") !== "n";
     const modmakbox = document.getElementById("showmodauth");
     if (modmakbox) modmakbox.checked = showmodauth;
@@ -67,7 +70,21 @@ function settingshow() {
         } else {
             hidefilttex.insertAdjacentElement("afterend", aifilt);
         }
-        hidefilttex.style.display = hideaimoddef || exclusivesonly ? "none" : "";
+    }
+    const hidethrepartidef = localStorage.getItem("hidethrepartidef") === "y";
+    const hidethrepartichec = document.getElementById("hidethrepartidef");
+    if (hidethrepartichec) hidethrepartichec.checked = hidethrepartidef;
+    const threpartifilt = document.getElementById("filtrforthreparti");
+    if (threpartifilt && hidefilttex && includfilttex) {
+        threpartifilt.textContent = hidethrepartidef ? "Include third-party mods" : "Hide third-party mods";
+        if (hidethrepartidef) {
+            includfilttex.insertAdjacentElement("afterend", threpartifilt);
+        } else {
+            hidefilttex.insertAdjacentElement("afterend", threpartifilt);
+        }
+    }
+    if (hidefilttex) {
+        hidefilttex.style.display = (hideaimoddef && hidethrepartidef) || exclusivesonly ? "none" : "";
     }
 }
 
@@ -93,6 +110,12 @@ function settingscri_modmaker() {
     settingshow();
 }
 
+function settingscri_tsmodsonttmb() {
+    const tsmodsonttmbchec = document.getElementById("tsmodsonttmb");
+    localStorage.setItem("tsmodsonttmb", tsmodsonttmbchec.checked ? "y" : "n");
+    settingshow();
+}
+
 function settingscri_modsize() {
     const modsizeboxaae = document.getElementById("modsize");
     localStorage.setItem("modsize", modsizeboxaae.value);
@@ -102,6 +125,12 @@ function settingscri_modsize() {
 function settingscri_aimoddef() {
     const hideaimoddefchec = document.getElementById("hideaimoddef");
     localStorage.setItem("hideaimoddef", hideaimoddefchec.checked ? "y" : "n");
+    settingshow();
+}
+
+function settingscri_threpartidef() {
+    const hidethrepartichec = document.getElementById("hidethrepartidef");
+    localStorage.setItem("hidethrepartidef", hidethrepartichec.checked ? "y" : "n");
     settingshow();
 }
 
@@ -117,8 +146,12 @@ const modmakbox = document.getElementById("showmodauth");
 const ttmbbuttonbigchec = document.getElementById("ttmbbuttonbig");
 const hideaimoddefchec = document.getElementById("hideaimoddef");
 const hidecatemoddefchec = document.getElementById("hidecatemodfilt");
+const tsmodsonttmbchec = document.getElementById("tsmodsonttmb");
+const hidethrepartichec = document.getElementById("hidethrepartidef");
+if (hidethrepartichec) hidethrepartichec.addEventListener("change", settingscri_threpartidef);
 if (moddesccheckb) moddesccheckb.addEventListener("change", settingscri_moddesc);
 if (modmakbox) modmakbox.addEventListener("change", settingscri_modmaker);
 if (ttmbbuttonbigchec) ttmbbuttonbigchec.addEventListener("change", settingscri_ttmbbuttonbig);
 if (hideaimoddefchec) hideaimoddefchec.addEventListener("change", settingscri_aimoddef);
 if (hidecatemoddefchec) hidecatemoddefchec.addEventListener("change", settingscri_catemoddef);
+if (tsmodsonttmbchec) tsmodsonttmbchec.addEventListener("change", settingscri_tsmodsonttmb);

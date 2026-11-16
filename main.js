@@ -7,6 +7,7 @@ let badrepmodscaught = 0;
 let modpackmodscaught = 0;
 let translmoscaugh = 0;
 let aimodscaught = 0;
+let threpartimodscaught = 0;
 let whitelistofunitslop = new Set();
 let blacklistofunitslop = new Set();
 let blacklistofbadrep = new Set();
@@ -17,6 +18,7 @@ let knowncreatrswhousai = new Set();
 let filteredmodscurrent = [];
 let modsshown = 0;
 const howmanycookies = 24;
+const damodsrcnamea = { thunderstore: "Thunderstore", ttmbexclusive: "TTMB Exclusives", threparti: "Third party" };
 let sentobserv = null;
 let modcatsmaappp = new Map();
 let modcatsexact = new Map();
@@ -111,7 +113,55 @@ function howexclusivelook(ex) {
         isnsfw: false,
         hasbepinex: true,
         ismodpack: false,
-        isexclusive: true
+        isexclusive: true,
+        source: "ttmbexclusive",
+        exid: ex.exid
+    };
+}
+
+async function getthrepartiarr() {
+    const theurlss = [
+        'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/thirdpartymods.json',
+        'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/thirdpartymods.json'
+    ];
+    for (const daurlforthirdd of theurlss) {
+        try {
+            const respon = await fetch(daurlforthirdd);
+            if (!respon.ok) throw new Error('3 party mods fail ' + respon.statusText);
+            const thelist = await respon.json();
+            return Array.isArray(thelist) ? thelist : [];
+        } catch (e) {
+            console.warn('fail get 3 partyy mdoss ', daurlforthirdd, e);
+        }
+    }
+    return [];
+}
+
+function howthrepartilook(tp, thundermods) {
+    let whenmade = Date.parse(tp.dt) || 0;
+    if (!whenmade && tp.use_dt_from_tsmod) {
+        const thematchinthunder = thundermods.find(m => m.nameofmod === tp.use_dt_from_tsmod && (!tp.use_dt_from_tsmod_c || m.whomade === tp.use_dt_from_tsmod_c));
+        if (thematchinthunder) whenmade = thematchinthunder.whenmade || 0;
+    }
+    return {
+        nameofmod: tp.t || 'idk',
+        whomade: tp.a || 'unknown',
+        othername: tp.t || 'idk',
+        thedesc: tp.de || '',
+        version: '',
+        theicon: tp.i || '',
+        whatlinkshouldbe: tp.dpage || tp.d || '',
+        readmelink: tp.r || '',
+        whenmade,
+        isdepre: false,
+        isnsfw: false,
+        hasbepinex: true,
+        ismodpack: false,
+        isexclusive: false,
+        isthreparti: true,
+        threpartifrom: tp.from || '',
+        source: "thirdparty",
+        tpid: tp.tpid
     };
 }
 
@@ -191,7 +241,7 @@ async function getdacats() {
 function thecatindexedsda(mod) {
     return mod.catedex;
 }
-const modcachescheme = 4;  // change whenever mod obj shape changes so it has to get new cache
+const modcachescheme = 6;  // change whenever mod obj shape changes so it has to get new cache
 async function getmods() {
     const cachedcurrent = localStorage.getItem('modcachee');
     if (cachedcurrent) {
@@ -239,7 +289,9 @@ async function getmods() {
         const ismodpack = hasmodpackcategory || namesaysmodpack;
         const rawdate = thismod.date_updated || thismod.date_created || curversion?.date_created || '';
         const whenmade = Date.parse(rawdate) || 0;
-        return { nameofmod, whomade, othername, thedesc, version, theicon, whatlinkshouldbe, isdepre, isnsfw, hasbepinex, ismodpack, whenmade, isexclusive: false };
+        const likes = thismod.rating_score ?? null;
+        const downloads = Array.isArray(thismod.versions) ? thismod.versions.reduce((total, ver) => total + (ver.downloads || 0), 0) : null;
+        return { nameofmod, whomade, othername, thedesc, version, theicon, whatlinkshouldbe, isdepre, isnsfw, hasbepinex, ismodpack, whenmade, isexclusive: false, source: "thunderstore", likes, downloads };
     });
     try {
         localStorage.setItem('modcachee', JSON.stringify({ timestamp: Date.now(), modcachescheme, mods }));
@@ -280,7 +332,7 @@ function whereexclusivesgo(exclusivemods, thundermods) {
     }
     return mergeup;
 }
-function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat) {
+function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat, hidtpparamm) {
     if (mod.isexclusive) {
         return null;
     }
@@ -289,6 +341,13 @@ function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, 
             return "notapproved-ordepre";
         }
         return null;
+    }
+    if (mod.isthreparti) {
+        const hidthrepartiy = hidtpparamm === "y"
+            || (hidtpparamm !== "n" && localStorage.getItem("hidethrepartidef") === "y");
+        if (hidthrepartiy) {
+            return "threparti";
+        }
     }
     const hidaigener = hideaigenn === "y"
         || (hideaigenn !== "n" && localStorage.getItem("hideaimoddef") === "y");
@@ -308,7 +367,7 @@ function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, 
     }
     if (dounitfilters !== "y") {
         const unitcheckregex = /^(?!.*\b(?:compaign|campaign)\b)(?!.*\bsummon\w*\b).*?(?:\b(?:new|secret|hidden|random|add|adds|added|weird)\b(?:\s+\w+){0,3}\s+\b(?:units?(?!\s*(?:bases?|creator|maker))|factions?)\b|\b\d+\s+units?\b|\bweird\s+powerful\s+units?\b|\badded\s+units?\b|\badded\s+factions?\b)/i;
-        if (!whitelistofunitslop.has(mod.nameofmod) && unitcheckregex.test(mod.thedesc)) {
+        if (!mod.isthreparti && !whitelistofunitslop.has(mod.nameofmod) && unitcheckregex.test(mod.thedesc)) {
             console.log("low quality unit mod likely?: " + mod.nameofmod);
             return "unit";
         }
@@ -335,6 +394,13 @@ function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, 
     return null;
 }
 function makexcluslink(mod) {
+    if (mod.source === "thunderstore") {
+        const tsparamss = new URLSearchParams({ s: 'ts', a: mod.whomade || '', n: mod.nameofmod || '' });
+        return '/modv?' + tsparamss.toString();
+    }
+    if (mod.exid !== undefined && mod.exid !== null) {
+        return '/modv?ex=' + encodeURIComponent(mod.exid);
+    }
     const ppppp = new URLSearchParams({
         t: mod.othername || mod.nameofmod || '',
         a: mod.whomade || '',
@@ -344,7 +410,7 @@ function makexcluslink(mod) {
         d: mod.whatlinkshouldbe || '',
         r: mod.readmelink || ''
     });
-    return '/exclusive.html?' + ppppp.toString();
+    return '/modv?' + ppppp.toString();
 }
 
 function nextbatchofcookies(theplaceholdermodthing, gridsofmodss, eldiv) {
@@ -396,10 +462,15 @@ function nextbatchofcookies(theplaceholdermodthing, gridsofmodss, eldiv) {
         }
         const thedescthing = themodtouse.querySelector('.moddescrip');
         const whomademod = themodtouse.querySelector('.modauth');
+        const modsourcetagthing = themodtouse.querySelector('.modsourcetag');
+        if (modsourcetagthing) modsourcetagthing.textContent = (mod.isthreparti && mod.threpartifrom) ? mod.threpartifrom : (damodsrcnamea[mod.source] || 'Unknown');
         if (thedescthing) thedescthing.textContent = mod.thedesc || 'no description!';
         if (whomademod) whomademod.textContent = "By: " + mod.whomade || 'By: unknown';
         themodtouse.addEventListener("click", () => {
-            if (mod.isexclusive) {
+            const tsmodsonttmb = localStorage.getItem("tsmodsonttmb") !== "n";
+            if (mod.isthreparti) {
+                window.location.href = mod.whatlinkshouldbe;
+            } else if (mod.isexclusive || tsmodsonttmb) {
                 window.location.href = makexcluslink(mod);
             } else {
                 window.location.href = mod.whatlinkshouldbe;
@@ -422,6 +493,7 @@ function showthemods(mods) {
     modpackmodscaught = 0;
     translmoscaugh = 0;
     aimodscaught = 0;
+    threpartimodscaught = 0;
     const theplaceholdermodthing = document.getElementById('modtemplatee');
     if (!theplaceholdermodthing) {
         console.warn('erm wheres the template');
@@ -443,13 +515,14 @@ function showthemods(mods) {
     const domodpack = currentparams.get('mp');
     const hideaigenn = currentparams.get('ai');
     const showtranslat = currentparams.get('loc');
+    const hidtpparamm = currentparams.get('tp');
     const dorev = currentparams.get('re');
     filteredmodscurrent = [];
     mods.forEach(mod => {
         if (exclusivesonly === "y" && !mod.isexclusive) {
             return;
         }
-        const hidereason = modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat);
+        const hidereason = modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat, hidtpparamm);
         if (hidereason === "unit") unitmodscaught += 1;
         else if (hidereason === "depre") deprecmodscaught += 1;
         else if (hidereason === "nsfw") nsfwmodscaught += 1;
@@ -458,6 +531,7 @@ function showthemods(mods) {
         else if (hidereason === "modpack") modpackmodscaught += 1;
         else if (hidereason === "local") translmoscaugh += 1;
         else if (hidereason === "ai") aimodscaught += 1;
+        else if (hidereason === "threparti") threpartimodscaught += 1;
         const wouldnormallybehidden = hidereason !== null;
         const shouldhidenow = dorev === "y" ? !wouldnormallybehidden : wouldnormallybehidden;
         if (!shouldhidenow) {
@@ -471,7 +545,7 @@ function showthemods(mods) {
     const countpacksssse = document.getElementById("modpackmodshid");
     if (countpacksssse) countpacksssse.textContent = modpackmodscaught;
     const countotherssss = document.getElementById("othercount");
-    if (countotherssss) countotherssss.textContent = translmoscaugh + aimodscaught + badrepmodscaught;
+    if (countotherssss) countotherssss.textContent = translmoscaugh + aimodscaught + badrepmodscaught + threpartimodscaught;
     const nocatsparam = currentparams.get('nocats');
     showguestthecats = !(nocatsparam === "y" || (nocatsparam !== "n" && localStorage.getItem("hidecatemodfilt") === "y"));
     lastcategoryshown = -1;
@@ -515,7 +589,7 @@ function updatefilter() {
     const theparamss = new URLSearchParams(window.location.search);
     document.querySelectorAll('.dasidebarfilter').forEach(buttonnn => {
         const nameofp = buttonnn.dataset.param;
-        const defaultison = nameofp === "ai" ? localStorage.getItem("hideaimoddef") === "y" : nameofp === "nocats" ? localStorage.getItem("hidecatemodfilt") === "y" : false;
+        const defaultison = nameofp === "ai" ? localStorage.getItem("hideaimoddef") === "y" : nameofp === "tp" ? localStorage.getItem("hidethrepartidef") === "y" : nameofp === "nocats" ? localStorage.getItem("hidecatemodfilt") === "y" : false;
         const isitact = defaultison ? theparamss.get(nameofp) === "n" : theparamss.get(nameofp) === "y";
         buttonnn.classList.toggle('active', isitact);
         buttonnn.setAttribute('aria-pressed', isitact ? 'true' : 'false');
@@ -526,7 +600,8 @@ function togglefilterrr(paramname) {
     const currentval = theurl.searchParams.get(paramname);
     const hidaigenerByDefault = localStorage.getItem("hideaimoddef") === "y";
     const hidecatsbydefault = localStorage.getItem("hidecatemodfilt") === "y";
-    if ((paramname === "ai" && hidaigenerByDefault) || (paramname === "nocats" && hidecatsbydefault)) {
+    const hidtpbydefaultt = localStorage.getItem("hidethrepartidef") === "y";
+    if ((paramname === "ai" && hidaigenerByDefault) || (paramname === "tp" && hidtpbydefaultt) || (paramname === "nocats" && hidecatsbydefault)) {
         if (currentval === "n") {
             theurl.searchParams.delete(paramname);
         } else {
@@ -552,7 +627,7 @@ function dofilters() {
 (async function blablabla() {
     try {
         dofilters();
-        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, aigenlist, locallist, categoriesraw] = await Promise.all([
+        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, aigenlist, locallist, categoriesraw, threpartiraws] = await Promise.all([
             getmods(),
             getunitacceptablelist(),
             getunitblacklist(),
@@ -561,7 +636,8 @@ function dofilters() {
             getexclusivesarr(),
             getaigenlist(),
             translatmodsslis(),
-            getdacats()
+            getdacats(),
+            getthrepartiarr()
         ]);
         whitelistofunitslop = dawhitelist;
         blacklistofunitslop = unitblacklist;
@@ -585,7 +661,8 @@ function dofilters() {
             });
         });
         const exclusivemods = exclusiraws.map(howexclusivelook);
-        cacheformods = whereexclusivesgo(exclusivemods, mods);
+        const threpartimodss = threpartiraws.map(tp => howthrepartilook(tp, mods));
+        cacheformods = whereexclusivesgo([...exclusivemods, ...threpartimodss], mods);
         const showdadat = m => (m.whenmade ? new Date(m.whenmade).toISOString() : 'no date :(');
         showthemods(cacheformods);
         const searchbarr = document.getElementById('searchformod');
