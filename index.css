@@ -21,6 +21,20 @@ body {
     box-sizing: border-box;
 }
 
+.showitsai {
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    margin: 0;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.75em;
+    font-weight: bold;
+    background-color: rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    user-select: none;
+}
+
 .moddescri td img,
 .moddescri th img {
     max-width: 48px;

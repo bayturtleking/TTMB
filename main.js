@@ -13,12 +13,13 @@ let blacklistofunitslop = new Set();
 let blacklistofbadrep = new Set();
 let setofapprovedmods = new Set();
 let setoflocalmods = new Set();
-let knownaigenmoddos = new Set();
+let knownfullaimoddos = new Set();
 let knowncreatrswhousai = new Set();
 let filteredmodscurrent = [];
 let modsshown = 0;
 const howmanycookies = 24;
-const damodsrcnamea = { thunderstore: "Thunderstore", ttmbexclusive: "TTMB Exclusives", threparti: "Third party" };
+const whereitcomefromnames = { thunderstore: "Thunderstore", ttmbexclusive: "TTMB Exclusives", threparti: "Third party" };
+const howmcuhainames = { fullai: "AI Generated", justassist: "Highly AI Assisted" };
 let sentobserv = null;
 let modcatsmaappp = new Map();
 let modcatsexact = new Map();
@@ -193,35 +194,54 @@ async function translatmodsslis() {
     );
 }
 
-async function getaigenlist() {
-    async function fetchaigenlist(url) {
+async function getentireaira() {
+    async function fetchentireaira(url) {
         const response = await fetch(url);
-        if (!response.ok) throw new Error('failed get the vibecoded mods we know :( :' + response.statusText);
+        if (!response.ok) throw new Error('failed get the full ai mods we know :( :' + response.statusText);
         const dalist = await response.json();
         if (!dalist || !Array.isArray(dalist.modsknown) || !Array.isArray(dalist.creatorknown) || !dalist.modsknown.every(name => typeof name === 'string') || !dalist.creatorknown.every(name => typeof name === 'string')) {
             throw new Error('oops. format wrong');
         }
         return {
-            mods: new Set(dalist.modsknown.map(name => name.toLowerCase())),
-            creators: new Set(dalist.creatorknown.map(name => name.toLowerCase()))
+            mods: dalist.modsknown.map(name => name.toLowerCase()),
+            creators: dalist.creatorknown.map(name => name.toLowerCase())
         };
     }
 
-    try {
-        return await fetchaigenlist(
-            'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/known-to-be-ai-gen.json'
-        );
-    } catch (e) {
-        console.warn('fail get the list of aigen mods :( tryin jsdelivr', e);
+    async function getdaaisssss(filename) {
+        const theurlsforai = [
+            'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/' + filename,
+            'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/' + filename
+        ];
+        for (const daaiurl of theurlsforai) {
+            try {
+                return await fetchentireaira(daaiurl);
+            } catch (e) {
+                console.warn('fail get the list of ai mods :( ', daaiurl, e);
+            }
+        }
+        return { mods: [], creators: [] };
     }
-    try {
-        return await fetchaigenlist(
-            'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/known-to-be-ai-gen.json'
-        );
-    } catch (e) {
-        console.warn('could not get aigen mod filtr :(', e);
-        return { mods: new Set(), creators: new Set() };
-    }
+
+    const [entireaira, someailist] = await Promise.all([
+        getdaaisssss('known-to-be-ai-gen.json'),
+        getdaaisssss('some-ai.json')
+    ]);
+    const modsmap = new Map();
+    const thecreamap = new Map();
+    someailist.mods.forEach(name => modsmap.set(name, "justassist"));
+    someailist.creators.forEach(name => thecreamap.set(name, "justassist"));
+    entireaira.mods.forEach(name => modsmap.set(name, "fullai"));
+    entireaira.creators.forEach(name => thecreamap.set(name, "fullai"));
+    return { mods: modsmap, creators: thecreamap };
+}
+
+function whataitagisdis(mod) {
+    if (mod.isexclusive) return null;
+    const isthemdoai = knownfullaimoddos.get((mod.nameofmod || '').toLowerCase());
+    const whatcreatoristag = knowncreatrswhousai.get((mod.whomade || '').toLowerCase());
+    const tagkeaa = (isthemdoai === "fullai" || whatcreatoristag === "fullai") ? "fullai" : (isthemdoai || whatcreatoristag);
+    return howmcuhainames[tagkeaa] || null;
 }
 
 async function getdacats() {
@@ -332,7 +352,7 @@ function whereexclusivesgo(exclusivemods, thundermods) {
     }
     return mergeup;
 }
-function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat, hidtpparamm) {
+function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hidefullain, showtranslat, hidtpparamm) {
     if (mod.isexclusive) {
         return null;
     }
@@ -349,10 +369,10 @@ function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, 
             return "threparti";
         }
     }
-    const hidaigener = hideaigenn === "y"
-        || (hideaigenn !== "n" && localStorage.getItem("hideaimoddef") === "y");
-    if (hidaigener && (
-        knownaigenmoddos.has(mod.nameofmod.toLowerCase()) || knowncreatrswhousai.has(mod.whomade.toLowerCase())
+    const hidfullaier = hidefullain === "y"
+        || (hidefullain !== "n" && localStorage.getItem("hideaimoddef") === "y");
+    if (hidfullaier && (
+        knownfullaimoddos.has(mod.nameofmod.toLowerCase()) || knowncreatrswhousai.has(mod.whomade.toLowerCase())
     )) {
         return "ai";
     }
@@ -463,7 +483,13 @@ function nextbatchofcookies(theplaceholdermodthing, gridsofmodss, eldiv) {
         const thedescthing = themodtouse.querySelector('.moddescrip');
         const whomademod = themodtouse.querySelector('.modauth');
         const modsourcetagthing = themodtouse.querySelector('.modsourcetag');
-        if (modsourcetagthing) modsourcetagthing.textContent = (mod.isthreparti && mod.threpartifrom) ? mod.threpartifrom : (damodsrcnamea[mod.source] || 'Unknown');
+        if (modsourcetagthing) modsourcetagthing.textContent = (mod.isthreparti && mod.threpartifrom) ? mod.threpartifrom : (whereitcomefromnames[mod.source] || 'Unknown');
+        const aitagthing = themodtouse.querySelector('.showitsai');
+        if (aitagthing) {
+            const theaitag = whataitagisdis(mod);
+            if (theaitag) aitagthing.textContent = theaitag;
+            else aitagthing.remove();
+        }
         if (thedescthing) thedescthing.textContent = mod.thedesc || 'no description!';
         if (whomademod) whomademod.textContent = "By: " + mod.whomade || 'By: unknown';
         themodtouse.addEventListener("click", () => {
@@ -513,7 +539,7 @@ function showthemods(mods) {
     const shownonf = currentparams.get('nf');
     const shownsfw = currentparams.get('n');
     const domodpack = currentparams.get('mp');
-    const hideaigenn = currentparams.get('ai');
+    const hidefullain = currentparams.get('ai');
     const showtranslat = currentparams.get('loc');
     const hidtpparamm = currentparams.get('tp');
     const dorev = currentparams.get('re');
@@ -522,7 +548,7 @@ function showthemods(mods) {
         if (exclusivesonly === "y" && !mod.isexclusive) {
             return;
         }
-        const hidereason = modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hideaigenn, showtranslat, hidtpparamm);
+        const hidereason = modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, hidefullain, showtranslat, hidtpparamm);
         if (hidereason === "unit") unitmodscaught += 1;
         else if (hidereason === "depre") deprecmodscaught += 1;
         else if (hidereason === "nsfw") nsfwmodscaught += 1;
@@ -598,10 +624,10 @@ function updatefilter() {
 function togglefilterrr(paramname) {
     const theurl = new URL(window.location.href);
     const currentval = theurl.searchParams.get(paramname);
-    const hidaigenerByDefault = localStorage.getItem("hideaimoddef") === "y";
+    const hidfullaierByDefault = localStorage.getItem("hideaimoddef") === "y";
     const hidecatsbydefault = localStorage.getItem("hidecatemodfilt") === "y";
     const hidtpbydefaultt = localStorage.getItem("hidethrepartidef") === "y";
-    if ((paramname === "ai" && hidaigenerByDefault) || (paramname === "tp" && hidtpbydefaultt) || (paramname === "nocats" && hidecatsbydefault)) {
+    if ((paramname === "ai" && hidfullaierByDefault) || (paramname === "tp" && hidtpbydefaultt) || (paramname === "nocats" && hidecatsbydefault)) {
         if (currentval === "n") {
             theurl.searchParams.delete(paramname);
         } else {
@@ -627,14 +653,14 @@ function dofilters() {
 (async function blablabla() {
     try {
         dofilters();
-        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, aigenlist, locallist, categoriesraw, threpartiraws] = await Promise.all([
+        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, entireaira, locallist, categoriesraw, threpartiraws] = await Promise.all([
             getmods(),
             getunitacceptablelist(),
             getunitblacklist(),
             getbadrepblacklist(),
             getapprovedlis(),
             getexclusivesarr(),
-            getaigenlist(),
+            getentireaira(),
             translatmodsslis(),
             getdacats(),
             getthrepartiarr()
@@ -644,8 +670,8 @@ function dofilters() {
         blacklistofbadrep = badrepblacklist;
         setofapprovedmods = approvedlistofmo;
         setoflocalmods = locallist;
-        knownaigenmoddos = aigenlist.mods;
-        knowncreatrswhousai = aigenlist.creators;
+        knownfullaimoddos = entireaira.mods;
+        knowncreatrswhousai = entireaira.creators;
         namesofcats = Object.keys(categoriesraw);
         namesofcats.forEach((categoryname, catedex) => {
             if (!Array.isArray(categoriesraw[categoryname])) return;

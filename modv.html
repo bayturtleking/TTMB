@@ -28,7 +28,7 @@
                         <h1 id="nameformod">Mod Name</h1>
                         <h2 id="shortdescr"></h2>
                         <h3 id="whomadmod" style="display:none;"></h3>
-                        <h3 id="aigenwarnin" style="display:none; color:orange;"></h3>
+                        <h3 id="aiwarnin" style="display:none; color:orange;"></h3>
                     </div>
                 </div>
                 <div id="rowrowurtabs" class="rowrowurtabs" style="display:none;">
@@ -124,15 +124,15 @@
         }
         document.getElementById('tabforreadme').addEventListener('click', () => showdatab('readme'));
         document.getElementById('tabforchangelog').addEventListener('click', () => showdatab('changelog'));
-        async function getaigenlist() {
+        async function getdaaisssss(filename) {
             const aiurlss = [
-                'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/known-to-be-ai-gen.json',
-                'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/known-to-be-ai-gen.json'
+                'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/' + filename,
+                'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/' + filename
             ];
             for (const eachaiurll of aiurlss) {
                 try {
                     const respon = await fetch(eachaiurll);
-                    if (!respon.ok) throw new Error('aigen list fail ' + respon.statusText);
+                    if (!respon.ok) throw new Error('ai list fail ' + respon.statusText);
                     const dalist = await respon.json();
                     if (!dalist || !Array.isArray(dalist.modsknown) || !Array.isArray(dalist.creatorknown)) throw new Error('oops. format wrong');
                     return {
@@ -140,23 +140,35 @@
                         creators: new Set(dalist.creatorknown.map(name => String(name).toLowerCase()))
                     };
                 } catch (e) {
-                    console.warn('failed get aigen list ', eachaiurll, e);
+                    console.warn('failed get ai list ', eachaiurll, e);
                 }
             }
             return { mods: new Set(), creators: new Set() };
         }
-        async function showaigenwarnin(whomade, nameofmod) {
-            const thewarnin = document.getElementById('aigenwarnin');
+        async function showaiwarnin(whomade, nameofmod) {
+            const thewarnin = document.getElementById('aiwarnin');
             if (!thewarnin) return;
-            const aigenlist = await getaigenlist();
-            const modisai = aigenlist.mods.has((nameofmod || '').toLowerCase());
-            const makerisai = aigenlist.creators.has((whomade || '').toLowerCase());
-            if (!modisai && !makerisai) return;
-            thewarnin.textContent = modisai ? '!! This mod is likely heavily assisted by generative AI' : '!! This mod is likely heavily assisted by generative AI. The creator is known for this.';
+            const [entireaira, someailist] = await Promise.all([
+                getdaaisssss('known-to-be-ai-gen.json'),
+                getdaaisssss('some-ai.json')
+            ]);
+            const golowlowlowlow = (nameofmod || '').toLowerCase();
+            const lowermaker = (whomade || '').toLowerCase();
+            const fullmodd = entireaira.mods.has(golowlowlowlow);
+            const fullmaker = entireaira.creators.has(lowermaker);
+            const assistmodd = someailist.mods.has(golowlowlowlow);
+            const assistmaker = someailist.creators.has(lowermaker);
+            if (fullmodd || fullmaker) {
+                thewarnin.textContent = fullmodd ? '!! This mod is likely almost entirely coded by generative AI' : '!! This mod is likely almost entirely coded by generative AI. The creator is known for this.';
+            } else if (assistmodd || assistmaker) {
+                thewarnin.textContent = assistmodd ? '!! This mod is likely heavily AI assisted' : '!! This mod is likely heavily AI assisted. The creator is known for this.';
+            } else {
+                return;
+            }
             thewarnin.style.display = 'block';
         }
         async function loadthundermod(owner, modname) {
-            showaigenwarnin(owner, modname);
+            showaiwarnin(owner, modname);
             const nicename = modname.replaceAll('_', ' ');
             document.title = nicename + ' ||| TTMB';
             const sourceheadtex = document.getElementById('sourceheadtex');
@@ -256,7 +268,7 @@
         function showexclusivemod(daparams) {
             const name = daparams.get('t') || 'Unknown mod';
             const author = daparams.get('a') || '';
-            showaigenwarnin(author, name);
+            showaiwarnin(author, name);
             const desccc = daparams.get('de');
             const version = daparams.get('v') || '';
             const icon = daparams.get('i') || '';
