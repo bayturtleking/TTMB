@@ -29,6 +29,7 @@
                         <h2 id="shortdescr"></h2>
                         <h3 id="whomadmod" style="display:none;"></h3>
                         <h3 id="aiwarnin" style="display:none; color:orange;"></h3>
+                        <h3 id="tellitlag" style="display:none; color:orange;">!! This mod is known to be unoptimized, cause lag, or have many conflicts.</h3>
                     </div>
                 </div>
                 <div id="rowrowurtabs" class="rowrowurtabs" style="display:none;">
@@ -167,8 +168,24 @@
             }
             thewarnin.style.display = 'block';
         }
+        async function telllaggy(nameofmod) {
+            for (const howtelllag of [
+                'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/laggy-mods.json',
+                'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/laggy-mods.json'
+            ]) {
+                try {
+                    const respon = await fetch(howtelllag);
+                    if (!respon.ok) throw new Error('this lag lis thing afil ' + respon.statusText);
+                    if ((await respon.json()).includes(nameofmod)) document.getElementById('tellitlag').style.display = 'block';
+                    return;
+                } catch (e) {
+                    console.warn('fail get lag listahuedayug ', e);
+                }
+            }
+        }
         async function loadthundermod(owner, modname) {
             showaiwarnin(owner, modname);
+            telllaggy(modname);
             const nicename = modname.replaceAll('_', ' ');
             document.title = nicename + ' ||| TTMB';
             const sourceheadtex = document.getElementById('sourceheadtex');
@@ -269,6 +286,7 @@
             const name = daparams.get('t') || 'Unknown mod';
             const author = daparams.get('a') || '';
             showaiwarnin(author, name);
+            telllaggy(name);
             const desccc = daparams.get('de');
             const version = daparams.get('v') || '';
             const icon = daparams.get('i') || '';

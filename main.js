@@ -13,6 +13,7 @@ let blacklistofunitslop = new Set();
 let blacklistofbadrep = new Set();
 let setofapprovedmods = new Set();
 let setoflocalmods = new Set();
+let tellthemlags = new Set();
 let knownfullaimoddos = new Set();
 let knowncreatrswhousai = new Set();
 let filteredmodscurrent = [];
@@ -191,6 +192,13 @@ async function translatmodsslis() {
     return getdalists(
         'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/localization-mods.json',
         'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/localization-mods.json'
+    );
+}
+
+async function getthalags() {
+    tellthemlags = await getdalists(
+        'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/laggy-mods.json',
+        'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/laggy-mods.json'
     );
 }
 
@@ -490,6 +498,7 @@ function nextbatchofcookies(theplaceholdermodthing, gridsofmodss, eldiv) {
             if (theaitag) aitagthing.textContent = theaitag;
             else aitagthing.remove();
         }
+        if (tellthemlags.has(mod.nameofmod)) (themodtouse.querySelector('.showitsai') || themodtouse).insertAdjacentHTML('beforeend', '<span style="background-color:rgba(255,0,0,0.5)" class="showitsai showitslaggy">Unoptimized</span>');
         if (thedescthing) thedescthing.textContent = mod.thedesc || 'no description!';
         if (whomademod) whomademod.textContent = "By: " + mod.whomade || 'By: unknown';
         themodtouse.addEventListener("click", () => {
@@ -663,7 +672,8 @@ function dofilters() {
             getentireaira(),
             translatmodsslis(),
             getdacats(),
-            getthrepartiarr()
+            getthrepartiarr(),
+            getthalags()
         ]);
         whitelistofunitslop = dawhitelist;
         blacklistofunitslop = unitblacklist;

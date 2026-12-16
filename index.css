@@ -35,6 +35,14 @@ body {
     user-select: none;
 }
 
+.showitsai>.showitslaggy {
+    top: 0;
+    right: 100%;
+    margin-right: 4px;
+    font-size: 1em;
+    white-space: nowrap;
+}
+
 .moddescri td img,
 .moddescri th img {
     max-width: 48px;
