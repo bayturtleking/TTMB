@@ -14,6 +14,7 @@ let blacklistofbadrep = new Set();
 let setofapprovedmods = new Set();
 let setoflocalmods = new Set();
 let tellthemlags = new Set();
+let creatorwanttheseonesgone = new Set();
 let knownfullaimoddos = new Set();
 let knowncreatrswhousai = new Set();
 let filteredmodscurrent = [];
@@ -77,6 +78,13 @@ async function getunitacceptablelist() {
     return getdalists(
         'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/lowqualityunits-whitelist.json',
         'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/lowqualityunits-whitelist.json'
+    );
+}
+
+async function getthemodstohideunderallcircumstances() {
+    return getdalists(
+        'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/hidemods.json',
+        'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/hidemods.json'
     );
 }
 
@@ -529,6 +537,7 @@ function showthemods(mods) {
     translmoscaugh = 0;
     aimodscaught = 0;
     threpartimodscaught = 0;
+    let hidetheseonefind= 0;
     const theplaceholdermodthing = document.getElementById('modtemplatee');
     if (!theplaceholdermodthing) {
         console.warn('erm wheres the template');
@@ -554,6 +563,10 @@ function showthemods(mods) {
     const dorev = currentparams.get('re');
     filteredmodscurrent = [];
     mods.forEach(mod => {
+        if (creatorwanttheseonesgone.has(String(mod.nameofmod || '').toLowerCase())) {
+            hidetheseonefind+= 1;
+            return;
+        }
         if (exclusivesonly === "y" && !mod.isexclusive) {
             return;
         }
@@ -580,7 +593,7 @@ function showthemods(mods) {
     const countpacksssse = document.getElementById("modpackmodshid");
     if (countpacksssse) countpacksssse.textContent = modpackmodscaught;
     const countotherssss = document.getElementById("othercount");
-    if (countotherssss) countotherssss.textContent = translmoscaugh + aimodscaught + badrepmodscaught + threpartimodscaught;
+    if (countotherssss) countotherssss.textContent = translmoscaugh + aimodscaught + badrepmodscaught + threpartimodscaught + hidetheseonefind;
     const nocatsparam = currentparams.get('nocats');
     showguestthecats = !(nocatsparam === "y" || (nocatsparam !== "n" && localStorage.getItem("hidecatemodfilt") === "y"));
     lastcategoryshown = -1;
@@ -662,7 +675,7 @@ function dofilters() {
 (async function blablabla() {
     try {
         dofilters();
-        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, entireaira, locallist, categoriesraw, threpartiraws] = await Promise.all([
+        const [mods, dawhitelist, unitblacklist, badrepblacklist, approvedlistofmo, exclusiraws, entireaira, locallist, categoriesraw, threpartiraws, , hidemods] = await Promise.all([
             getmods(),
             getunitacceptablelist(),
             getunitblacklist(),
@@ -673,8 +686,10 @@ function dofilters() {
             translatmodsslis(),
             getdacats(),
             getthrepartiarr(),
-            getthalags()
+            getthalags(),
+            getthemodstohideunderallcircumstances()
         ]);
+        creatorwanttheseonesgone = new Set(Array.from(hidemods, modname => String(modname).toLowerCase()));
         whitelistofunitslop = dawhitelist;
         blacklistofunitslop = unitblacklist;
         blacklistofbadrep = badrepblacklist;
