@@ -30,8 +30,43 @@
         <a onclick="toggledarkmode();">Toggle Darkmode</a>
         <br>
         <a href="https://discord.gg/PBgJ2EFYdG">Our Discord</a>
+        <div style="display: none;" id="whereannounce" class="announcementt">
+            <h2>Announcement by TTMB maintainer:</h2>
+            <h3 id="annoumncementtext">"Test announcement test announcement"</h3>
+            <p>As of <b id="thedateannounce"></b></p>
+        </div>
     </main>
     <script defer src="/global.js"></script>
+    <script defer>
+
+        setTimeout(() => {
+            setTimeout(async () => {
+                async function getannouncement() {
+                    return await getdalists(
+                        'https://raw.githubusercontent.com/bayturtleking/TTMB-Whitelist/refs/heads/main/currentannouncement.json',
+                        'https://cdn.jsdelivr.net/gh/bayturtleking/TTMB-Whitelist@main/currentannouncement.json'
+                    );
+                }
+                const announcement = (await getannouncement()).values().next().value;
+                if (announcement !== null && announcement !== undefined) {
+                    document.getElementById("annoumncementtext").textContent = announcement;
+                    document.getElementById("whereannounce").style.display = "";
+                    try {
+                        const responsa = await fetch('https://api.github.com/repos/bayturtleking/TTMB-Whitelist/commits?path=currentannouncement.json&per_page=1');
+                        if (!responsa.ok) throw new Error('githuvad apai fial: ' + responsa.status);
+                        const dadatata = await responsa.json();
+                        if (dadatata.length > 0) {
+                            const date = new Date(dadatata[0].commit.committer.date);
+                            document.getElementById("thedateannounce").textContent = date.toLocaleDateString();
+                        }
+                    } catch (e) {
+                        console.warn('fail get  edit date of announce', e);
+                    }
+                }
+            }, 100);
+        }, 100);
+
+    </script>
 </body>
 
 </html>

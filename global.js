@@ -1,3 +1,24 @@
+
+async function getdalists(maiurl, jsdeurl) {
+    try {
+        const respon = await fetch(maiurl);
+        if (!respon.ok) throw new Error('github list fail  ' + respon.statusText);
+        const thelist = await respon.json();
+        return new Set(Array.isArray(thelist) ? thelist : []);
+    } catch (e) {
+        console.warn('failed github trying jdel ', maiurl, e);
+    }
+    try {
+        const backuprespon = await fetch(jsdeurl);
+        if (!backuprespon.ok) throw new Error('fail jsdel ' + backuprespon.statusText);
+        const backuplist = await backuprespon.json();
+        return new Set(Array.isArray(backuplist) ? backuplist : []);
+    } catch (e) {
+        console.warn('fail jsdel', jsdeurl, e);
+        return new Set();
+    }
+}
+
 function showdarkm() {
     if (localStorage.getItem("isdarkm") === null) {
         localStorage.setItem("isdarkm", 'y');
