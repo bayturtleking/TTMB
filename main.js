@@ -236,7 +236,7 @@ function whataitagisdis(mod) {
     if (mod.isexclusive) return null;
     const isthemdoai = knownfullaimoddos.get((mod.nameofmod || '').toLowerCase());
     const whatcreatoristag = knowncreatrswhousai.get((mod.whomade || '').toLowerCase());
-    const tagkeaa = (isthemdoai === "fullai" || whatcreatoristag === "fullai") ? "fullai" : (isthemdoai || whatcreatoristag);
+    const tagkeaa = (mod.isaigenerated || isthemdoai === "fullai" || whatcreatoristag === "fullai") ? "fullai" : (isthemdoai || whatcreatoristag);
     return howmcuhainames[tagkeaa] || null;
 }
 
@@ -257,7 +257,7 @@ async function getdacats() {
 function thecatindexedsda(mod) {
     return mod.catedex;
 }
-const modcachescheme = 6;  // change whenever mod obj shape changes so it has to get new cache
+const modcachescheme = 7;  // change whenever mod obj shape changes so it has to get new cache
 async function getmods() {
     const cachedcurrent = localStorage.getItem('modcachee');
     if (cachedcurrent) {
@@ -300,6 +300,7 @@ async function getmods() {
             if (typeof catt === 'string') return catt;
             return (catt && (catt.name || catt.slug || catt.label)) || '';
         });
+        const isaigenerated = catnamelis.some(catname => /^ai[\s-]+generated$/i.test(String(catname).trim()));
         const hasmodpackcategory = catnamelis.some(catname => /modpack/i.test(catname));
         const namesaysmodpack = /modpack/i.test(nameofmod) || /modpack/i.test(othername);
         const ismodpack = hasmodpackcategory || namesaysmodpack;
@@ -307,7 +308,7 @@ async function getmods() {
         const whenmade = Date.parse(rawdate) || 0;
         const likes = thismod.rating_score ?? null;
         const downloads = Array.isArray(thismod.versions) ? thismod.versions.reduce((total, ver) => total + (ver.downloads || 0), 0) : null;
-        return { nameofmod, whomade, othername, thedesc, version, theicon, whatlinkshouldbe, isdepre, isnsfw, hasbepinex, ismodpack, whenmade, isexclusive: false, source: "thunderstore", likes, downloads };
+        return { nameofmod, whomade, othername, thedesc, version, theicon, whatlinkshouldbe, isdepre, isnsfw, hasbepinex, ismodpack, isaigenerated, whenmade, isexclusive: false, source: "thunderstore", likes, downloads };
     });
     try {
         localStorage.setItem('modcachee', JSON.stringify({ timestamp: Date.now(), modcachescheme, mods }));
@@ -368,7 +369,7 @@ function modhider(mod, dounitfilters, showdepre, shownsfw, shownonf, domodpack, 
     const hidfullaier = hidefullain === "y"
         || (hidefullain !== "n" && localStorage.getItem("hideaimoddef") === "y");
     if (hidfullaier && (
-        knownfullaimoddos.has(mod.nameofmod.toLowerCase()) || knowncreatrswhousai.has(mod.whomade.toLowerCase())
+        mod.isaigenerated || knownfullaimoddos.has(mod.nameofmod.toLowerCase()) || knowncreatrswhousai.has(mod.whomade.toLowerCase())
     )) {
         return "ai";
     }

@@ -54,6 +54,7 @@ exports.handler = async function (event) {
         version,
         description: latest.description || '',
         icon: latest.icon || '',
+        categories: pkgjson.categories || pkgjson.community_listings?.[0]?.categories || [],
         downloadlink: latest.download_url || '',
         datecreated: pkgjson.date_created || '',
         dateupdated: pkgjson.date_updated || '',

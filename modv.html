@@ -141,12 +141,12 @@
                         creators: new Set(dalist.creatorknown.map(name => String(name).toLowerCase()))
                     };
                 } catch (e) {
-                    console.warn('failed get ai list ', eachaiurll, e);
+                    console.warn('getta ai list failaea ', eachaiurll, e);
                 }
             }
             return { mods: new Set(), creators: new Set() };
         }
-        async function showaiwarnin(whomade, nameofmod) {
+        async function showaiwarnin(whomade, nameofmod, categoriesraw) {
             const thewarnin = document.getElementById('aiwarnin');
             if (!thewarnin) return;
             const [entireaira, someailist] = await Promise.all([
@@ -159,7 +159,14 @@
             const fullmaker = entireaira.creators.has(lowermaker);
             const assistmodd = someailist.mods.has(golowlowlowlow);
             const assistmaker = someailist.creators.has(lowermaker);
-            if (fullmodd || fullmaker) {
+            const catnamelis = (Array.isArray(categoriesraw) ? categoriesraw : []).map(catt => {
+                if (typeof catt === 'string') return catt;
+                return (catt && (catt.name || catt.slug || catt.label)) || '';
+            });
+            const isaigenerated = catnamelis.some(catname => /^ai[\s-]+generated$/i.test(String(catname).trim()));
+            if (isaigenerated) {
+                thewarnin.textContent = '!! The creator of this mod disclosed it as AI-generated.';
+            } else if (fullmodd || fullmaker) {
                 thewarnin.textContent = fullmodd ? '!! This mod is likely almost entirely coded by generative AI' : '!! This mod is likely almost entirely coded by generative AI. The creator is known for this.';
             } else if (assistmodd || assistmaker) {
                 thewarnin.textContent = assistmodd ? '!! This mod is likely heavily AI assisted' : '!! This mod is likely heavily AI assisted. The creator is known for this.';
@@ -184,7 +191,6 @@
             }
         }
         async function loadthundermod(owner, modname) {
-            showaiwarnin(owner, modname);
             telllaggy(modname);
             const nicename = modname.replaceAll('_', ' ');
             document.title = nicename + ' ||| TTMB';
@@ -202,7 +208,12 @@
             const thekey = owner + '-' + modname;
             const cachedmod = getreadmecache()[thekey];
             let themod = null;
-            if (cachedmod && Date.now() - cachedmod.timestamp < howlongtocachereadme) {
+            if (
+                cachedmod &&
+                cachedmod.data &&
+                Array.isArray(cachedmod.data.categories) &&
+                Date.now() - cachedmod.timestamp < howlongtocachereadme
+            ) {
                 themod = cachedmod.data;
             } else {
                 try {
@@ -214,6 +225,7 @@
                     console.warn('no load thunderstore mod :(', e);
                 }
             }
+            showaiwarnin(owner, modname, themod && themod.categories);
             const readmea = document.getElementById('linktoreadmea');
             if (readmea) {
                 readmea.href = `https://thunderstore.io/c/totally-accurate-battle-simulator/p/${owner}/${modname}/`;
