@@ -98,6 +98,7 @@ function howexclusivelook(ex) {
         theicon: ex.i || '',
         whatlinkshouldbe: ex.d || "",
         readmelink: ex.r || '',
+        changeloglink: ex.ch || '',
         whenmade: Date.parse(ex.dt) || 0,
         isdepre: false,
         isnsfw: false,
@@ -425,7 +426,8 @@ function makexcluslink(mod) {
         v: mod.version || '',
         i: mod.theicon || '',
         d: mod.whatlinkshouldbe || '',
-        r: mod.readmelink || ''
+        r: mod.readmelink || '',
+        ch: mod.changeloglink || ''
     });
     return '/modv?' + ppppp.toString();
 }

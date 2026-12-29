@@ -304,6 +304,7 @@
             const icon = daparams.get('i') || '';
             const linkfordownl = daparams.get('d') || '';
             const linktoreadme = daparams.get('r') || '';
+            const linktochangelog = daparams.get('ch') || '';
             document.title = name + ' ||| TTMB';
             const wherenamego = document.getElementById('nameformod');
             const shortdescsummar = document.getElementById("shortdescr");
@@ -357,6 +358,23 @@
             } else {
                 makemdreadm(descccripthing, desccc);
             }
+            if (linktochangelog) {
+                document.getElementById('rowrowurtabs').style.display = 'flex';
+                const changelogthing = document.getElementById('modchangelogg');
+                if (changelogthing) changelogthing.textContent = 'Loading changelog...';
+                fetch(linktochangelog)
+                    .then(daresp => {
+                        if (!daresp.ok) throw new Error('get changelog fail :( ' + daresp.statusText);
+                        return daresp.text();
+                    })
+                    .then(changelogtext => {
+                        makemdreadm(changelogthing, changelogtext);
+                    })
+                    .catch(e => {
+                        console.warn('no load changelog :(', e);
+                        makemdreadm(changelogthing, 'Changelog could not be loaded');
+                    });
+            }
         }
         (async function () {
             const theparamss = new URLSearchParams(window.location.search);
@@ -381,7 +399,8 @@
                     v: theexclusive.v || '',
                     i: theexclusive.i || '',
                     d: theexclusive.d || '',
-                    r: theexclusive.r || ''
+                    r: theexclusive.r || '',
+                    ch: theexclusive.ch || ''
                 }));
                 return;
             }
