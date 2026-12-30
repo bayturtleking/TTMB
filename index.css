@@ -534,6 +534,11 @@ body.godark #searchformod {
     -webkit-user-drag: none;
 }
 
+body.simplerhomepage .homepagelabel,
+body.simplerhomepage #ttmbcreatehome {
+    display: none;
+}
+
 .announcementt {
     background: rgba(116, 116, 180, 0.5);
     width: 500px;

@@ -42,6 +42,10 @@ function toggledarkmode() {
 }
 
 function settingshow() {
+    const simplerhomepage = localStorage.getItem("simplerhomepage") === "y";
+    document.body.classList.toggle("simplerhomepage", simplerhomepage);
+    const simplerhomepagechec = document.getElementById("simplerhomepage");
+    if (simplerhomepagechec) simplerhomepagechec.checked = simplerhomepage;
     let showmoddescrip;
     if (localStorage.getItem("showmoddescrip") === "n") showmoddescrip = false; else showmoddescrip = true;
     let ttmbbuttonbig;
@@ -143,6 +147,12 @@ function settingscri_modsize() {
     settingshow();
 }
 
+function settingscri_simplerhomepage() {
+    const simplerhomepagechec = document.getElementById("simplerhomepage");
+    localStorage.setItem("simplerhomepage", simplerhomepagechec.checked ? "y" : "n");
+    settingshow();
+}
+
 function settingscri_aimoddef() {
     const hideaimoddefchec = document.getElementById("hideaimoddef");
     localStorage.setItem("hideaimoddef", hideaimoddefchec.checked ? "y" : "n");
@@ -176,3 +186,4 @@ if (ttmbbuttonbigchec) ttmbbuttonbigchec.addEventListener("change", settingscri_
 if (hideaimoddefchec) hideaimoddefchec.addEventListener("change", settingscri_aimoddef);
 if (hidecatemoddefchec) hidecatemoddefchec.addEventListener("change", settingscri_catemoddef);
 if (tsmodsonttmbchec) tsmodsonttmbchec.addEventListener("change", settingscri_tsmodsonttmb);
+document.getElementById("simplerhomepage")?.addEventListener("change", settingscri_simplerhomepage);
