@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TTMB Create</title>
+    <link rel="icon" href="/favicon.ico">
+    <link href="/index.css" rel="stylesheet">
+    <style>
+        .content {
+            max-width: 700px;
+            margin-top: 20px
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 8px;
+            font-size: 1.4rem
+        }
+
+        input,
+        select {
+            font: inherit;
+            width: 55%;
+            box-sizing: border-box
+        }
+
+        button {
+            padding: 0 20px
+        }
+
+        body.godark input {
+            background-color: #142033;
+            color: #dce6ff;
+            border: 1px solid #4d8dff;
+            color-scheme: dark
+        }
+
+        .thingrow {
+            display: flex;
+            gap: 6px
+        }
+
+        .thingrow button:last-child {
+            width: auto
+        }
+
+        .dasidebar button:focus-visible {
+            outline: 3px solid white
+        }
+
+        @media(max-width:800px) {
+            .dasidebar {
+                position: static;
+                width: auto
+            }
+
+            body.hasdasidebarbar .content {
+                margin-left: 0
+            }
+        }
+        .extrarow {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px
+        }
+
+        .extrarow input {
+            flex: 1;
+            min-width: 0
+        }
+
+        .extrarow button {
+            height: auto;
+            margin: 0
+        }
+    </style>
+
+</head>
+
+<body class="hasdasidebarbar">
+    <nav class="dasidebar">
+        <h2>Your mod</h2>
+        <button id="newthing" type="button" class="dasidebarfilter">+ new thing</button>
+        <div id="list"></div>
+        <a href="/index.html">Go home</a>
+    </nav>
+    <main class="content">
+        <h1>TTMB Create</h1>
+        <label>Mod name<input id="modname" value="My super cool mod"></label>
+        <label>Thing<select id="kind">
+                <option value="weapon">Weapon</option>
+                <option value="ability">Ability</option>
+                <option value="unit">Unit</option>
+            </select></label>
+        <div id="fields" style="width:100%"></div>
+        <button id="addit">Add to mod</button>
+        <button id="save">Download mod</button>
+        <button id="loadit" type="button">Load a mod to edit</button>
+        <input id="oldfil" type="file" accept=".ttmb" hidden>
+        <p id="tellatou">Click F7 in TABS to import your .ttmb (needs the TTMB Create mod)</p>
+    </main>
+    <script src="/global.js"></script>
+    <script>
+        const shapa = { weapon: { name: "My Weapon", base: "Sword", cooldown: 1, range: 3, amount: 1, damage: 1, color: "#ffffff", size: 1, rotx: 0, roty: 0, rotz: 0, posx: 0, posy: 0, posz: 0, model: null }, ability: { name: "My Ability", move: ["forcepush", "selfheal", "teleport", "spaghetti", "projectile", "punch", "launch", "pull", "push"], power: 60, up: 0, damage: 0, range: 10, cooldown: 5, projectile: "fireball" }, unit: { name: "My Unit", base: "UNIT_TRIBAL_CLUB", hp: 100, cashmunny: 0, size: 1, zoomyness: 1, chonk: 1, rightwepon: "", leftwepon: "", abiltys: "", model: null, stickto: ["torso", "head", "hip"], hidebody: ["no", "yes"], modelsize: 1, color: "#ffffff", posx: 0, posy: 0, posz: 0, rotx: 0, roty: 0, rotz: 0 } };
+        const thenorms = { forcepush: [60, 0, 0, 10, 5], selfheal: [300, 0, 0, 8, 6], teleport: [10, 1, 0, 999, 8], spaghetti: [0.1, 0, 0, 0, 0], projectile: [25, 1, 0, 20, 6], punch: [900, 150, 12, 3.5, 1.5], launch: [20, 5, 0, 10, 5], pull: [20, 5, 0, 10, 5], push: [20, 5, 0, 10, 5] }, words = { base: "Copy which weapon", amount: "Shots at once (ranged)", size: "How big model", model: "The model (.obj)", range: "Range", move: "Preset", power: "Strength", up: "Strength upwards", damage: "damage", projectile: "Proj. name", posx: "Position X", posy: "Position Y", posz: "Position Z", rotx: "Rotation X", roty: "Rotation Y", rotz: "Rotation Z", hp: "How much health", cashmunny: "Costs how much (0 = auto)", zoomyness: "How fast it walks", chonk: "How heavy", rightwepon: "Right hand weapon", leftwepon: "Left hand weapon", abiltys: "Abilities (use commas)", stickto: "Where model goes", hidebody: "Hide the guy", modelsize: "How big model", color: "Model color" };
+        const whatisit = document.getElementById("kind"), boxesss = document.getElementById("fields"), thinglisty = document.getElementById("list"), tellatou = document.getElementById("tellatou");
+        const anitema = [];
+        const addit = document.getElementById("addit");
+        let fiddlin = -1;
+        const usess = { forcepush: ["power", "range", "cooldown"], selfheal: ["power", "range", "cooldown"], teleport: ["power", "up", "range", "cooldown"], spaghetti: ["power"], projectile: ["power", "up", "range", "cooldown", "projectile"], punch: ["power", "up", "damage", "range", "cooldown"], launch: ["power", "up", "range", "cooldown"], pull: ["power", "up", "range", "cooldown"], push: ["power", "up", "range", "cooldown"] };
+        function byebyeboxes() {
+            if (whatisit.value !== "ability") return;
+            const needed = usess[document.getElementById("fmove").value];
+            for (const bitt of ["power", "up", "damage", "range", "cooldown", "projectile"])
+                document.getElementById("f" + bitt).parentElement.style.display = needed.includes(bitt) ? "" : "none";
+        }
+        function moarstuff(onemoar = {}) {
+            const rowrowyourboat = document.createElement("div"), yougone = document.createElement("button");
+            rowrowyourboat.className = "extrarow";
+            for (const [naemkey, whisper] of [["part", "Part/component (optional)"], ["feild", "Setting"], ["value", "Set to"]]) {
+                const abox = document.createElement("input");
+                abox.placeholder = whisper;
+                abox.dataset.key = naemkey;
+                abox.value = onemoar[naemkey] || "";
+                rowrowyourboat.append(abox);
+            }
+            yougone.type = "button";
+            yougone.textContent = "X";
+            yougone.onclick = () => rowrowyourboat.remove();
+            rowrowyourboat.append(yougone);
+            document.getElementById("extras").append(rowrowyourboat);
+        }
+        function makethat() {
+            boxesss.replaceChildren();
+            for (const [naemkey, startsas] of Object.entries(shapa[whatisit.value])) {
+                const rowrowyourboat = document.createElement("label"), abox = document.createElement(Array.isArray(startsas) ? "select" : "input");
+                abox.id = "f" + naemkey;
+                if (Array.isArray(startsas)) startsas.forEach(onee => abox.add(new Option(onee)));
+                else if (naemkey === "model") { abox.type = "file"; abox.accept = ".obj"; }
+                else { abox.type = naemkey === "color" ? "color" : typeof startsas === "number" ? "number" : "text"; abox.step = "any"; abox.value = startsas; }
+                rowrowyourboat.append(whatisit.value === "weapon" && naemkey === "damage" ? "damage multiplier (melee)" : whatisit.value === "unit" && naemkey === "base" ? "Copy which unit" : whatisit.value === "unit" && naemkey === "size" ? "How big guy" : words[naemkey] || naemkey, abox);
+                if (naemkey === "rightwepon" || naemkey === "leftwepon") abox.placeholder = "blank = keep, none = empty";
+                boxesss.append(rowrowyourboat);
+                if (naemkey === "move") abox.onchange = () => { ["power", "up", "damage", "range", "cooldown"].forEach((bitt, whichone) => document.getElementById("f" + bitt).value = thenorms[abox.value][whichone]); byebyeboxes(); };
+            }
+            const moarbox = document.createElement("div"), moarbutton = document.createElement("button");
+            moarbox.id = "extras";
+            moarbutton.type = "button";
+            moarbutton.textContent = "+ extra setting";
+            moarbutton.onclick = () => moarstuff();
+            boxesss.append(moarbox, moarbutton);
+            byebyeboxes();
+        }
+        function aliosty() {
+            thinglisty.replaceChildren(...anitema.map((thingy, whichone) => {
+                const rowrowyourboat = document.createElement("div"), pick = document.createElement("button"), yougone = document.createElement("button");
+                rowrowyourboat.className = "thingrow";
+                pick.type = yougone.type = "button";
+                pick.className = "dasidebarfilter" + (whichone === fiddlin ? " active" : "");
+                pick.textContent = thingy.name + " (" + thingy.kind + ")";
+                pick.onclick = () => pokeatit(whichone);
+                yougone.className = "dasidebarfilter buttontoreverse";
+                yougone.textContent = "X";
+                yougone.onclick = () => {
+                    if (!confirm("remove " + thingy.name + "?")) return;
+                    anitema.splice(whichone, 1);
+                    if (whichone === fiddlin) readdeadt();
+                    else { if (whichone < fiddlin) fiddlin--; aliosty(); }
+                    tellatou.textContent = "removed " + thingy.name;
+                };
+                rowrowyourboat.append(pick, yougone);
+                return rowrowyourboat;
+            }));
+        }
+        function readdeadt() {
+            fiddlin = -1;
+            makethat();
+            addit.textContent = "Add to mod";
+            aliosty();
+        }
+        function pokeatit(whichone) {
+            const thingy = anitema[whichone];
+            fiddlin = whichone;
+            whatisit.value = thingy.kind;
+            makethat();
+            for (const naemkey of Object.keys(shapa[thingy.kind])) if (naemkey !== "model") document.getElementById("f" + naemkey).value = thingy[naemkey];
+            byebyeboxes();
+            (thingy.extras || []).forEach(moarstuff);
+            if (thingy.model) {
+                const rowrowyourboat = document.createElement("label"), abox = document.createElement("input");
+                abox.type = "checkbox";
+                abox.id = "nomodel";
+                rowrowyourboat.append("Delete current model or upload replacement", abox);
+                boxesss.append(rowrowyourboat);
+            }
+            addit.textContent = "Save changes";
+            tellatou.textContent = "editing " + thingy.name;
+            aliosty();
+        }
+        addit.onclick = async () => {
+            const thingy = { kind: whatisit.value }, olddude = anitema[fiddlin], whichone = fiddlin;
+            for (const [naemkey, startsas] of Object.entries(shapa[whatisit.value])) {
+                const abox = document.getElementById("f" + naemkey);
+                if (naemkey === "model") thingy.model = abox.files[0] ? await abox.files[0].text() : olddude && !document.getElementById("nomodel")?.checked && olddude.model || "";
+                else thingy[naemkey] = typeof startsas === "number" ? Number(abox.value) : abox.value.trim();
+            }
+            thingy.extras = [...document.querySelectorAll(".extrarow")].map(arow => Object.fromEntries([...arow.querySelectorAll("input")].map(abox => [abox.dataset.key, abox.value.trim()]))).filter(onemoar => onemoar.feild);
+            if (!thingy.name || anitema.some(onee => onee !== olddude && onee.name === thingy.name)) { tellatou.textContent = "needs a new name :("; return; }
+            if (olddude) {
+                anitema[whichone] = thingy;
+                pokeatit(whichone);
+                tellatou.textContent = "Saved " + thingy.name;
+            } else {
+                anitema.push(thingy);
+                tellatou.textContent = "Added " + thingy.name;
+                aliosty();
+            }
+        };
+        document.getElementById("save").onclick = () => {
+            if (!anitema.length) { tellatou.textContent = "add something first :("; return; }
+            const modnaem = document.getElementById("modname").value.trim() || "My super cool mod", yoinklink = document.createElement("a");
+            yoinklink.href = URL.createObjectURL(new Blob([JSON.stringify({ name: modnaem, items: anitema })], { type: "application/json" }));
+            yoinklink.download = modnaem.replace(/[^a-z0-9]/gi, "") + ".ttmb";
+            yoinklink.click();
+        };
+        const oldfil = document.getElementById("oldfil");
+        document.getElementById("loadit").onclick = () => oldfil.click();
+        oldfil.onchange = async () => {
+            const thefil = oldfil.files[0];
+            if (!thefil) return;
+            try {
+                const oldmodd = JSON.parse(await thefil.text());
+                const grabbd = oldmodd.items.filter(onee => shapa[onee.kind]).map(onee => ({ ...Object.fromEntries(Object.entries(shapa[onee.kind]).map(([naemkey, startsas]) => [naemkey, Array.isArray(startsas) ? startsas[0] : startsas ?? ""])), ...onee }));
+                if (anitema.length && !confirm("replace what you have now?")) return;
+                anitema.splice(0, anitema.length, ...grabbd);
+                document.getElementById("modname").value = oldmodd.name;
+                readdeadt();
+                tellatou.textContent = "loaded " + thefil.name;
+            } catch {
+                tellatou.textContent = "cant load that .ttmb :(";
+            } finally {
+                oldfil.value = "";
+            }
+        };
+        whatisit.onchange = readdeadt;
+        document.getElementById("newthing").onclick = readdeadt;
+        makethat();
+    </script>
+</body>
+
+</html>

@@ -623,7 +623,6 @@ function updatefilter() {
         const defaultison = nameofp === "ai" ? localStorage.getItem("hideaimoddef") === "y" : nameofp === "tp" ? localStorage.getItem("hidethrepartidef") === "y" : nameofp === "nocats" ? localStorage.getItem("hidecatemodfilt") === "y" : false;
         const isitact = defaultison ? theparamss.get(nameofp) === "n" : theparamss.get(nameofp) === "y";
         buttonnn.classList.toggle('active', isitact);
-        buttonnn.setAttribute('aria-pressed', isitact ? 'true' : 'false');
     });
 }
 function togglefilterrr(paramname) {
