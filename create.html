@@ -77,6 +77,69 @@
             height: auto;
             margin: 0
         }
+        .content {
+            --fieldabg: #fff;
+            --texasfiel: #17233a;
+            --feline: #b8c4da;
+            --colourcolor: #2f6fe0
+        }
+
+        body.godark .content {
+            --fieldabg: #142033;
+            --texasfiel: #dce6ff;
+            --feline: #34507d;
+            --colourcolor: #4d8dff;
+            color-scheme: dark
+        }
+
+        .content label {
+            align-items: center
+        }
+
+        .content input:not([type=checkbox]),
+        .content select {
+            min-height: 40px;
+            padding: 7px 11px;
+            font-size: 1.01rem;
+            background-color: var(--fieldabg);
+            color: var(--texasfiel);
+            border: var(--feline) solid 2px;
+            border-radius: 6px;
+        }
+
+        .content input:hover,
+        .content select:hover {
+            border-color: var(--colourcolor);
+        }
+
+        .content input:focus-visible,
+        .content select:focus-visible {
+            outline: 3px solid var(--colourcolor);
+            outline-offset: 2px;
+            border-color: var(--colourcolor);
+        }
+
+        .content input[type=color] {
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .content input[type=checkbox] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--colourcolor)
+        }
+
+        .content input[type=file]::file-selector-button {
+            font: inherit;
+            margin-right: 9px;
+            padding: 3px 11px;
+            background: transparent;
+            color: inherit;
+            border: 1px solid var(--feline);
+            border-radius: 4.1px;
+            cursor: pointer
+        }
     </style>
 
 </head>
